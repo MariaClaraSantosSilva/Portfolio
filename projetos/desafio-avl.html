@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DESAFIO AVL: A Jornada do Equilíbrio</title>
+<style>
+:root{--bg:#070b18;--panel:#0f1a33;--line:#1e3a6e;--neon:#38bdf8;--acc:#a855f7;--gold:#fbbf24;--txt:#e6f0ff;--mut:#8ea4c9}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;font-family:system-ui,Segoe UI,Roboto,sans-serif;color:var(--txt);background:var(--bg)}
+body{background:radial-gradient(circle at 15% 10%,#14306b66,transparent 40%),radial-gradient(circle at 90% 90%,#5b21b655,transparent 40%),linear-gradient(rgba(56,189,248,.05) 1px,transparent 1px) 0 0/40px 40px,linear-gradient(90deg,rgba(56,189,248,.05) 1px,transparent 1px) 0 0/40px 40px,var(--bg);min-height:100vh}
+.screen{display:none;padding:18px;max-width:1200px;margin:0 auto}
+.screen.active{display:block}
+h1{font-size:clamp(28px,5vw,52px);margin:8px 0;text-align:center;background:linear-gradient(90deg,#38bdf8,#a855f7,#fbbf24);-webkit-background-clip:text;background-clip:text;color:transparent}
+h2{margin:6px 0 12px;color:var(--gold)}
+.center{text-align:center;padding-top:30px}
+.lead{color:var(--mut);font-size:18px}
+.menu{display:flex;flex-direction:column;gap:12px;align-items:center;margin-top:24px}
+.big{padding:12px 22px;border-radius:12px;border:0;background:linear-gradient(90deg,#0ea5e9,#8b5cf6);color:#fff;font-weight:700;font-size:16px;cursor:pointer;box-shadow:0 0 18px #38bdf855;min-width:180px}
+.big:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+.ghost{background:transparent;border:1px solid var(--neon);box-shadow:none}
+.tool{padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:#0b1430;color:var(--txt);cursor:pointer}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
+.hud{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;background:#0f1a33cc;border:1px solid var(--line);border-radius:14px;padding:10px 14px}
+.stat{font-size:16px}
+.hudbtns{display:flex;flex-wrap:wrap;gap:8px}
+.gamebody{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px;margin-top:14px}
+@media(max-width:860px){.gamebody{grid-template-columns:1fr}}
+.boardwrap{background:#0b1430;border:1px solid var(--line);border-radius:16px;padding:8px;overflow:hidden}
+#board{width:100%;height:auto;display:block}
+.side{display:flex;flex-direction:column;gap:12px}
+.dice{font-size:72px;text-align:center;line-height:1;filter:drop-shadow(0 0 12px #38bdf8);display:inline-block}
+.dice.rolling{animation:spin .5s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.dicebox{text-align:center}
+.status{font-size:15px;text-align:center;color:#c7d7f5;min-height:40px}
+.pl{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:8px;font-size:14px;flex-wrap:wrap}
+.pl.act{background:#1e3a6e88;outline:1px solid var(--neon)}
+.pl.lead{box-shadow:inset 0 0 0 1px var(--gold);background:#422006aa}
+.dot{width:14px;height:14px;border-radius:50%;display:inline-block;border:2px solid #fff}
+.mut{color:var(--mut);font-size:12px}
+.warn{color:#fbbf24;font-size:12px}
+.log{max-height:230px;overflow:auto;font-size:13px;color:#c7d7f5}
+.log div{padding:5px 0;border-bottom:1px dashed var(--line)}
+.modal{position:fixed;inset:0;background:#02050ccc;display:flex;align-items:center;justify-content:center;padding:14px;z-index:50}
+.modal.hidden{display:none}
+.mbox{background:var(--panel);border:1px solid var(--neon);border-radius:16px;max-width:720px;width:100%;max-height:92vh;overflow:auto;padding:20px;box-shadow:0 0 40px #38bdf855}
+.qhead{margin-bottom:10px}
+.badge{display:inline-block;font-size:12px;padding:3px 9px;border-radius:999px;background:var(--line);margin:0 6px 6px 0}
+.lv1{background:#14532d}.lv2{background:#1e40af}.lv3{background:#6b21a8}.lv4{background:#9f1239}
+.qtext{white-space:pre-wrap;font-family:ui-monospace,Menlo,Consolas,monospace;background:#0b1430;border-radius:10px;padding:12px;font-size:15px;line-height:1.5}
+.opt{display:block;width:100%;text-align:left;margin:8px 0;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:#0b1430;color:var(--txt);font-size:15px;cursor:pointer}
+.opt.sel{border-color:var(--gold);box-shadow:0 0 0 2px #fbbf2466}
+.opt.right{border-color:#22c55e;background:#14532d}
+.opt.wrong{border-color:#ef4444;background:#7f1d1d}
+.opt:disabled{cursor:default}
+.fb{margin-top:12px;padding:12px;border-radius:10px;font-size:14px;line-height:1.5}
+.fb.good{background:#14532d}.fb.bad{background:#7f1d1d}
+.qfoot{margin-top:14px;display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}
+.deck{text-align:center}
+.deckname{font-weight:800;letter-spacing:2px;color:var(--gold);margin-bottom:10px}
+.cardbig{border-radius:18px;padding:26px 18px;font-size:22px;font-weight:700;min-height:180px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:12px;border:2px solid #fff3;animation:flip .6s ease}
+@keyframes flip{from{transform:rotateY(90deg);opacity:0}to{transform:none;opacity:1}}
+.d-sorte .cardbig{background:linear-gradient(135deg,#14532d,#22c55e88)}
+.d-azar .cardbig{background:linear-gradient(135deg,#450a0a,#ef444488)}
+.d-conhecimento .cardbig{background:linear-gradient(135deg,#1e3a8a,#60a5fa88)}
+.d-cooperacao .cardbig{background:linear-gradient(135deg,#78350f,#f59e0b88)}
+.seq{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:20px;text-align:center;background:#0b1430;padding:10px;border-radius:10px;margin:10px 0;color:var(--gold)}
+.boss{font-size:72px;text-align:center;filter:drop-shadow(0 0 14px var(--gold))}
+.pRow{display:flex;align-items:center;gap:10px;margin:10px 0;flex-wrap:wrap}
+.pawn{width:28px;height:28px;border-radius:50%;border:3px solid #fff;display:inline-block}
+.pRow input{flex:1;min-width:180px;padding:10px;border-radius:10px;border:1px solid var(--line);background:#0b1430;color:var(--txt);font-size:16px}
+.pRow small{color:var(--mut)}
+table.rank{width:100%;border-collapse:collapse;margin-top:10px}
+table.rank th,table.rank td{border-bottom:1px solid var(--line);padding:8px;text-align:left}
+table.rank th{color:var(--gold)}
+.toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:#1e1b4b;border:1px solid var(--gold);padding:10px 16px;border-radius:12px;z-index:99;animation:pop .4s ease,fade .6s ease 2.6s forwards;white-space:nowrap}
+@keyframes pop{from{transform:translate(-50%,-20px) scale(.8);opacity:0}to{transform:translate(-50%,0) scale(1);opacity:1}}
+@keyframes fade{to{opacity:0}}
+.pulse{animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.35}}
+.tiles text{pointer-events:none}
+</style>
+</head>
+<body>
+
+<section id="tela-inicio" class="screen active">
+  <div class="center">
+    <svg width="160" height="130" viewBox="0 0 160 130" aria-hidden="true">
+      <g stroke="#38bdf8" stroke-width="3" fill="none"><line x1="80" y1="25" x2="45" y2="65"/><line x1="80" y1="25" x2="115" y2="65"/><line x1="45" y1="65" x2="25" y2="105"/><line x1="45" y1="65" x2="65" y2="105"/><line x1="115" y1="65" x2="95" y2="105"/><line x1="115" y1="65" x2="135" y2="105"/></g>
+      <g fill="#0f1a33" stroke="#fbbf24" stroke-width="3"><circle cx="80" cy="25" r="14"/><circle cx="45" cy="65" r="14"/><circle cx="115" cy="65" r="14"/><circle cx="25" cy="105" r="12" stroke="#22c55e"/><circle cx="65" cy="105" r="12" stroke="#22c55e"/><circle cx="95" cy="105" r="12" stroke="#22c55e"/><circle cx="135" cy="105" r="12" stroke="#22c55e"/></g>
+    </svg>
+    <h1>DESAFIO AVL</h1>
+    <h2>A Jornada do Equilíbrio</h2>
+    <p class="lead">Quatro jogadores correm sozinhos. Quem chegar primeiro e vencer o Guardião ganha.</p>
+    <div class="menu">
+      <button id="btnNovo" class="big">Novo jogo</button>
+      <button id="btnContinuar" class="big ghost" style="display:none">Continuar partida</button>
+      <button id="btnComo" class="big ghost">Como jogar</button>
+    </div>
+  </div>
+</section>
+
+<section id="tela-jogadores" class="screen">
+  <h1>Jogadores</h1>
+  <p class="lead" style="text-align:center">Cada jogador tem um peão de cor diferente. A ordem de jogo muda automaticamente a cada rodada.</p>
+  <div class="panel" style="max-width:640px;margin:0 auto">
+    <div id="formJ"></div>
+    <div class="qfoot"><button class="big ghost" data-go="tela-inicio">Voltar</button><button id="btnIniciar" class="big">Iniciar corrida</button></div>
+  </div>
+</section>
+
+<section id="tela-instr" class="screen">
+  <h1>Como jogar</h1>
+  <div class="panel" style="max-width:800px;margin:0 auto" id="instrBox"></div>
+  <div class="qfoot" style="max-width:800px;margin:12px auto"><button class="big ghost" data-go="tela-inicio">Voltar</button></div>
+</section>
+
+<section id="tela-jogo" class="screen">
+  <div class="hud">
+    <div class="stat">Rodada <b id="round">1</b></div>
+    <div class="stat">Vez: <b id="turnName"></b></div>
+    <div class="hudbtns">
+      <button class="tool" id="btnRules">Regras</button>
+      <button class="tool" id="btnMenu">Menu</button>
+    </div>
+  </div>
+  <div class="gamebody">
+    <div class="boardwrap"><svg id="board" viewBox="0 0 1000 720" role="img" aria-label="Tabuleiro"></svg></div>
+    <aside class="side">
+      <div class="panel dicebox">
+        <div id="dice" class="dice">⚀</div>
+        <div class="status" id="status"></div>
+        <button id="btnRoll" class="big" style="width:100%">Lançar dado</button>
+      </div>
+      <div class="panel"><b>Classificação atual</b><div id="players"></div></div>
+      <div class="panel"><b>Diário da corrida</b><div class="log" id="log"></div></div>
+    </aside>
+  </div>
+</section>
+
+<section id="tela-vitoria" class="screen">
+  <div class="center">
+    <h1 id="vitTitle">Equilíbrio alcançado!</h1>
+    <div class="panel" style="max-width:720px;margin:16px auto" id="vitInfo"></div>
+    <div class="menu"><button class="big" data-new="1">Jogar de novo</button><button class="big ghost" data-go="tela-inicio">Menu</button></div>
+  </div>
+</section>
+
+<div id="modal" class="modal hidden"><div id="mbox" class="mbox"></div></div>
+<div id="toasts"></div>
+
+<script>
+const KEY='desafio_avl_corrida_v1';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rand=n=>Math.floor(Math.random()*n);
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=rand(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;};
+const fmt=v=>v>0?'+'+v:String(v);
+const COLORS=[{n:'Vermelho',c:'#ef4444'},{n:'Azul',c:'#3b82f6'},{n:'Verde',c:'#22c55e'},{n:'Amarelo',c:'#facc15'}];
+const LV=['Fácil','Intermediário','Difícil','Muito difícil'];
+const FACES=['⚀','⚁','⚂','⚃','⚄','⚅'];
+const OFF=[[-14,-12],[14,-12],[-14,12],[14,12]];
+
+// Casas 1..30 (índice = posição). 30 = Guardião.
+const TILE=[null,'q','sorte','q','carta','azar','q','bonus','q','obs','esp','q','sorte','pausa','q','carta','q','rot','azar','q','conhec','erro','q','esp','q','obs','rot','q','conhec','q','boss'];
+const TI={q:['?','Pergunta','#38bdf8'],sorte:['🍀','Casa da sorte','#22c55e'],azar:['☠','Casa do azar','#ef4444'],carta:['🃏','Carta surpresa','#a855f7'],esp:['🎯','Desafio especial','#f59e0b'],pausa:['🧭','Ponto de encontro','#22d3ee'],obs:['⛔','Obstáculo','#f97316'],bonus:['➜','Casa bônus','#14b8a6'],rot:['↻','Casa da rotação','#ec4899'],conhec:['💡','Casa do conhecimento','#60a5fa'],erro:['⚠','Casa do erro','#fb7185'],boss:['♛','Guardião','#fbbf24']};
+const REGIONS=[{n:'Floresta dos Nós',from:1,to:7,c:'#22c55e'},{n:'Caminho do Equilíbrio',from:8,to:14,c:'#38bdf8'},{n:'Montanha das Rotações',from:15,to:21,c:'#a855f7'},{n:'Castelo AVL',from:22,to:29,c:'#f43f5e'}];
+const levelOf=p=>p<=7?1:p<=14?2:p<=21?3:4;
+const REG_OF=p=>{ if(p===0) return 'Início'; if(p===30) return 'Guardião'; const r=REGIONS.find(x=>p>=x.from&&p<=x.to); return r?r.n:''; };
+const LANES=[8,8,7,7];
+const PTS=[];
+(function(){ LANES.forEach((n,k)=>{ for(let j=0;j<n;j++){ const t=k%2===0?j:n-1-j; const x=90+t*(820/(n-1)); const y=110+k*185+24*Math.sin(t*1.3+k*1.9); PTS.push([x,y]); } }); })();
+const START=[PTS[0][0]-58,PTS[0][1]];
+
+const DECKS={
+  sorte:[{t:'Avance 3 casas.',f:'mover+3'},{t:'Jogue novamente.',f:'extra'},{t:'Avance 1 casa.',f:'mover+1'},{t:'Avance 2 casas.',f:'mover+2'}],
+  azar:[{t:'Volte 2 casas.',f:'mover-2'},{t:'Volte 1 casa.',f:'mover-1'},{t:'Perca a vez.',f:'pular'},{t:'Responda uma pergunta extra.',f:'extraQ'}],
+  conhecimento:[{t:'Identifique uma rotação AVL.',f:'Q',pool:'rot'},{t:'Calcule o fator de balanceamento.',f:'Q',pool:'fb'},{t:'Identifique o erro em uma árvore.',f:'Q',pool:'err'},{t:'Resolva uma questão surpresa.',f:'Q',pool:''}],
+  cooperacao:[{t:'Responda uma pergunta de rotação.',f:'Q',pool:'rot'},{t:'Calcule o fator de um nó desta árvore.',f:'Q',pool:'fb'},{t:'Identifique o erro em uma árvore.',f:'Q',pool:'err'},{t:'Explique um conceito de AVL respondendo à questão.',f:'Q',pool:''}]
+};
+const DECK_NAMES={sorte:'BARALHO DA SORTE',azar:'BARALHO DO AZAR',conhecimento:'BARALHO DO CONHECIMENTO',cooperacao:'BARALHO DOS DESAFIOS'};
+
+/* ---------- BANCO DE QUESTÕES: [nível, tags, tipo, pergunta, opções, índice da correta, dica, explicação, rotação] ---------- */
+const QB=[
+[1,'','mc','O que é uma árvore AVL?',['Uma árvore binária de busca que se mantém balanceada','Uma lista ligada circular','Uma tabela hash com colisões','Um grafo não direcionado'],0,'Pense em uma busca binária que se reorganiza.','A AVL é uma árvore binária de busca que mantém a diferença de altura entre subárvores em no máximo 1.'],
+[1,'','vf','Em uma árvore binária de busca, valores menores ficam à esquerda de um nó e maiores à direita.',['Verdadeiro','Falso'],0,'Lembre da propriedade que define a BST.','Essa é a propriedade que define a busca em árvores binárias de busca.'],
+[1,'','mc','O que são os nós de uma árvore?',['Os elementos armazenados na árvore','As ligações entre dois elementos','Apenas os nós do último nível','O número total de níveis'],0,'São os pontos da árvore.','Cada nó guarda um valor e referências para seus filhos.'],
+[1,'','mc','Qual é a raiz de uma árvore?',['O nó do topo, que não tem pai','Qualquer folha','O nó com o maior valor sempre','O primeiro nó removido'],0,'Fica no topo.','A raiz é o único nó sem pai.'],
+[1,'','mc','O que são folhas?',['Nós que não têm filhos','Nós que têm dois filhos','A própria raiz','Nós com fator de balanceamento 2'],0,'Pense no fim dos galhos.','Folhas são nós sem filhos.'],
+[1,'','vf','A principal função de uma AVL é manter a árvore balanceada para que as buscas continuem rápidas.',['Verdadeiro','Falso'],0,'Pense no nome: equilíbrio.','O balanceamento garante altura proporcional a log n.'],
+[1,'','mc','O que significa equilíbrio em uma AVL?',['A diferença de altura entre as subárvores de cada nó é no máximo 1','Todos os nós têm o mesmo valor','A árvore tem exatamente dois níveis','Todas as folhas estão na raiz'],0,'Compare as alturas dos dois lados.','Equilíbrio significa que |altura esquerda − altura direita| é no máximo 1 em todo nó.'],
+[1,'','mc','Ao inserir 8, 3 e 10 em uma BST, onde fica o 3?',['À esquerda da raiz 8','À direita da raiz 8','Como raiz da árvore','Como filho do 10'],0,'Compare com a raiz.','3 é menor que 8, então vai para a esquerda.'],
+[1,'','vf','Em uma árvore binária, um nó pode ter no máximo dois filhos.',['Verdadeiro','Falso'],0,'Pense no prefixo "bi".','Binária significa até dois filhos por nó.'],
+[1,'','mc','Observe a árvore:\n      10\n     /  \\\n    5    15\nQuantas folhas ela possui?',['2','1','3','0'],0,'Conte os nós sem filhos.','5 e 15 não têm filhos; o 10 tem.'],
+[1,'','mc','Observe a árvore:\n      10\n     /  \\\n    5    15\nQual é a raiz?',['10','5','15','Não existe raiz'],0,'Qual nó está no topo?','O nó 10 está no topo e não tem pai.'],
+[1,'','vf','Em uma BST, o nó raiz nunca tem pai.',['Verdadeiro','Falso'],0,'Ele é o ponto de partida.','A raiz fica no topo, sem nó acima.'],
+[1,'','mc','Uma AVL é classificada como qual tipo de estrutura?',['Árvore binária de busca auto-balanceada','Fila de prioridade','Pilha LIFO','Vetor ordenado estático'],0,'É uma árvore de busca com regras de equilíbrio.','A AVL é uma BST que se corrige após inserções e remoções.'],
+[1,'','mc','Como se chama um nó sem filhos?',['Folha','Raiz','Aresta','Fator'],0,'Termo visto antes.','Nós sem filhos são chamados de folhas.'],
+[1,'','vf','A árvore AVL foi criada pelos matemáticos Adelson-Velsky e Landis.',['Verdadeiro','Falso'],0,'Pense nos sobrenomes.','Georgy Adelson-Velsky e Evgenii Landis propuseram a estrutura em 1962.'],
+[1,'','mc','Qual é a vantagem de manter uma árvore balanceada?',['Buscas, inserções e remoções em tempo proporcional a log n','Eliminar a necessidade de comparações','Permitir valores repetidos sem limite','Usar menos memória que um vetor sempre'],0,'Pense na altura da árvore.','Com altura logarítmica, as operações custam O(log n).'],
+[2,'fb','mc','Qual fórmula calcula o fator de balanceamento de um nó?',['altura da subárvore esquerda − altura da subárvore direita','altura da direita − altura da esquerda','soma das alturas dos filhos','número de folhas da subárvore'],0,'Use a ordem: esquerda menos direita.','O fator é altura(esquerda) − altura(direita).'],
+[2,'','mc','Qual é a altura de uma folha, considerando que a árvore vazia tem altura -1?',['0','1','-1','2'],0,'Conte as arestas até a folha.','Sem subárvores, a folha tem altura 0 nessa convenção.'],
+[2,'','vf','Em uma AVL, os fatores de balanceamento permitidos são -1, 0 e 1.',['Verdadeiro','Falso'],0,'Pense na diferença máxima de 1.','Qualquer nó com fator fora desse intervalo está desbalanceado.'],
+[2,'err','mc','Como identificar um nó desequilibrado?',['Seu fator de balanceamento é 2 ou -2','Ele não tem filhos','Ele é a raiz da árvore','Seu valor é um número par'],0,'Olhe o módulo do fator.','Fator com módulo maior que 1 indica desbalanceamento.'],
+[2,'','mc','Quando é necessário realizar uma rotação?',['Quando um nó fica com fator 2 ou -2 após uma inserção ou remoção','Sempre que a árvore tem mais de três nós','Depois de cada busca','Nunca, rotações são opcionais'],0,'Pense no que quebra a regra.','A rotação só é feita quando a regra de equilíbrio é violada.'],
+[2,'fb','mc','Observe a árvore:\n    8\n   /\n  4\n /\n2\nQual é o fator de balanceamento da raiz 8?',['2','-2','1','0'],0,'Compare a altura da esquerda com a direita, que está vazia.','Altura de 4 é 1 e a direita de 8 está vazia (-1): fator = 1 − (−1) = 2.'],
+[2,'fb','mc','Observe a árvore:\n    5\n   / \\\n  3   8\n /\n2\nQual é a altura da árvore (raiz 5)?',['2','3','1','4'],0,'Conte o maior caminho de arestas.','O caminho 5-3-2 tem duas arestas, logo a altura é 2.'],
+[2,'','mc','Um nó tem subárvore esquerda de altura 1 e direita de altura 2. Qual é o seu fator?',['-1','1','-3','0'],0,'Esquerda menos direita.','1 − 2 = −1, dentro do limite permitido.'],
+[2,'','vf','Após inserir 1, 2 e 3 em uma BST simples, a raiz 1 fica com fator -2.',['Verdadeiro','Falso'],0,'Desenhe: cada valor vai para a direita.','A raiz 1 tem esquerda vazia (-1) e direita de altura 1: fator -2.'],
+[2,'','mc','Qual é o fator de balanceamento de um nó sem filhos?',['0','1','-1','Depende da árvore'],0,'As duas subárvores vazias têm a mesma altura.','Ambas as subárvores vazias têm altura -1, então o fator é 0.'],
+[2,'fb','mc','Um nó tem subárvore esquerda de altura 2 e direita de altura 0. Qual é o fator e o que fazer?',['Fator 2: é preciso rotacionar','Fator -2: é preciso rotacionar','Fator 1: nada a fazer','Fator 0: rotacionar sempre'],0,'Calcule e compare com o limite.','2 − 0 = 2 está fora do limite, então é preciso rotacionar.'],
+[2,'','vf','Um nó com fator 3 pode existir em uma AVL após uma inserção, desde que não haja rotação.',['Verdadeiro','Falso'],1,'Qual é o limite do fator?','Fator 3 viola a regra e exige rotação, então a afirmação é falsa.'],
+[2,'','mc','Ao verificar o balanceamento após uma inserção, por onde a verificação começa?',['No nó inserido, subindo em direção à raiz','Na raiz, descendo até as folhas','Nas folhas da esquerda','Em nenhum lugar específico'],0,'Os fatores que mudam estão no caminho do novo nó.','Só os ancestrais do novo nó podem ter o fator alterado.'],
+[2,'','mc','Qual é a complexidade da busca em uma AVL com n nós?',['O(log n)','O(n)','O(1)','O(n²)'],0,'A altura é logarítmica.','Como a altura é O(log n), a busca também é O(log n).'],
+[2,'','mc','Qual é a altura convencionada de uma árvore vazia?',['-1','0','1','Não tem altura'],0,'Lembre da convenção usada para folhas.','Adotamos -1 para a árvore vazia e 0 para a folha.'],
+[2,'','vf','Uma rotação simples altera a ordem dos valores quando lidos em ordem crescente.',['Verdadeiro','Falso'],1,'Rotações preservam a ordem BST.','Rotações preservam a ordem em-ordem; os valores continuam crescentes.'],
+[3,'rot','mc','O que é a rotação LL?',['Rotação simples à direita, quando o desbalanceio está no filho esquerdo do filho esquerdo','Rotação dupla à esquerda','Rotação simples à esquerda','Troca do nó com uma folha'],0,'Pense nos dois lados "esquerda".','LL é uma rotação simples à direita.','LL'],
+[3,'rot','mc','O que é a rotação RR?',['Rotação simples à esquerda, para desbalanceio no filho direito do filho direito','Rotação dupla à direita','Rotação simples à direita','Troca de raiz com folha'],0,'Pense nos dois lados "direita".','RR é uma rotação simples à esquerda.','RR'],
+[3,'rot','mc','O que é a rotação LR?',['Rotação à esquerda no filho esquerdo e depois à direita no nó','Rotação à direita no filho direito e depois à esquerda no nó','Somente rotação à direita','Somente rotação à esquerda'],0,'Primeiro arrume o filho.','LR é dupla: primeiro à esquerda no filho, depois à direita no nó.','LR'],
+[3,'rot','mc','O que é a rotação RL?',['Rotação à direita no filho direito e depois à esquerda no nó','Rotação à esquerda no filho esquerdo e depois à direita no nó','Somente rotação à direita','Somente rotação à esquerda'],0,'Espelhe o caso LR.','RL é dupla: primeiro à direita no filho, depois à esquerda no nó.','RL'],
+[3,'rot','mc','Um nó tem fator +2 e seu filho esquerdo tem fator +1. Qual rotação corrige?',['LL','RR','LR','RL'],0,'Os dois fatores têm o mesmo sinal.','Mesmo sinal indica caso simples: LL.','LL'],
+[3,'rot','mc','Um nó tem fator -2 e seu filho direito tem fator +1. Qual rotação corrige?',['RL','RR','LL','LR'],0,'Sinais opostos indicam caso duplo.','Fator -2 com filho +1 é o caso RL.','RL'],
+[3,'rot','mc','Um nó tem fator +2 e seu filho esquerdo tem fator -1. Qual rotação corrige?',['LR','LL','RR','RL'],0,'Sinais opostos.','Fator +2 com filho -1 é o caso LR.','LR'],
+[3,'rot','mc','Um nó tem fator -2 e seu filho direito tem fator -1. Qual rotação corrige?',['RR','RL','LL','LR'],0,'Mesmo sinal.','Fator -2 com filho -1 é o caso RR.','RR'],
+[3,'','mc','Como inserir valores em uma AVL?',['Inserir como numa BST e corrigir com rotação no ancestral desbalanceado mais próximo','Inserir sempre na raiz e reordenar','Inserir apenas como folha à direita','Inserir sem nunca rebalancear'],0,'Primeiro insere, depois ajusta.','A inserção segue a BST, e o rebalanceamento sobe pelos ancestrais.'],
+[3,'','mc','Como reorganizar uma árvore desequilibrada?',['Aplicando rotações que mantenham a ordem da BST','Trocando valores aleatoriamente','Removendo o nó desequilibrado sem reinserir','Reinserindo tudo em ordem decrescente sempre'],0,'Rotações mantêm a ordem.','Rotações reorganizam a estrutura sem quebrar a propriedade de busca.'],
+[3,'rot','mc','Inserindo 30, 10 e 20 nessa ordem, observe:\n  30\n /\n10\n  \\\n   20\nQual rotação corrige?',['LR: rotação à esquerda em 10 e depois à direita em 30','LL: rotação à direita em 30','RR: rotação à esquerda em 30','RL: rotação à direita em 20'],0,'Veja o zigue-zague.','O caminho esquerda-direita pede a dupla LR.','LR'],
+[3,'','vf','Na rotação simples, a propriedade de ordem da BST é preservada.',['Verdadeiro','Falso'],0,'Rotações não reordenam valores.','A ordem em-ordem permanece a mesma após a rotação.'],
+[3,'rot','mc','Inserindo 10, 20 e 30 em sequência, qual rotação corrige a árvore?',['RR, rotação simples à esquerda em 10','LL, rotação simples à direita em 30','LR, dupla','RL, dupla'],0,'O caminho só vai para a direita.','Três nós em linha para a direita pedem RR.','RR'],
+[3,'','vf','A rotação dupla RL equivale a duas rotações simples em sequência.',['Verdadeiro','Falso'],0,'Pense no que ela faz em duas etapas.','RL é uma rotação à direita no filho seguida de uma à esquerda no nó.'],
+[3,'rot','mc','Inserindo 5, 3 e 4 nessa ordem, qual rotação corrige a raiz 5?',['LR','LL','RR','RL'],0,'Veja o caminho do 4.','O 4 entra como filho direito do 3, formando esquerda-direita: LR.','LR'],
+[3,'','mc','Ao inserir um valor, qual nó deve ser rebalanceado primeiro?',['O ancestral mais próximo do novo nó com fator ±2','A raiz sempre','A folha inserida','O filho direito da raiz'],0,'Suba a partir do novo nó.','O primeiro ancestral desbalanceado, subindo do novo nó, é o ponto da correção.'],
+[4,'','mc','Inserindo 10, 20 e 30 e aplicando a rotação necessária, qual é a raiz final?',['20','10','30','15'],0,'Uma rotação move o nó do meio para o topo.','A rotação RR em 10 coloca o 20 no topo.'],
+[4,'','mc','Inserindo em ordem os valores 1 a 7 em uma AVL, qual é a raiz final?',['4','2','3','6'],0,'Ao final a árvore fica perfeitamente balanceada.','Com 1 a 7 inseridos, a raiz final é 4, com 2 e 6 como filhos.'],
+[4,'','mc','Qual é a altura final da árvore com os valores 1 a 7 (folha = 0)?',['2','3','7','1'],0,'Sete nós formam três níveis.','Uma árvore perfeita com 7 nós tem altura 2.'],
+[4,'','mc','Após remover uma folha de uma AVL, o que pode acontecer?',['Um ancestral pode ficar desbalanceado e exigir rotação','A árvore deixa de ser AVL para sempre','Nada pode mudar','A raiz sempre muda'],0,'Remoções reduzem alturas.','Remoções podem desequilibrar ancestrais e exigir rotações.'],
+[4,'','vf','Na remoção, pode ser necessário rotacionar mais de um nó no caminho até a raiz.',['Verdadeiro','Falso'],0,'Veja os ancestrais.','Cada ancestral é verificado e pode precisar de rotação.'],
+[4,'','mc','Ao identificar múltiplos desbalanceamentos, qual é a ordem correta de correção?',['Corrigir do ponto de alteração para cima, começando pelo desbalanceado mais baixo','Começar sempre pela raiz','Corrigir o nó de maior valor primeiro','Não corrigir nenhum'],0,'Pense no caminho.','Corrigir de baixo para cima mantém a análise consistente.'],
+[4,'fb','mc','Observe a árvore:\n      20\n     /  \\\n   10    30\n  /  \\\n 5   15\nQual é o fator de balanceamento do nó 20?',['+1','-1','0','+2'],0,'Altura de 10 é 1 e de 30 é 0.','Altura da esquerda 1 menos a da direita 0 = +1.'],
+[4,'fb','mc','Na mesma árvore, qual é o fator do nó 10?',['0','+1','-1','+2'],0,'Compare as folhas 5 e 15.','5 e 15 têm a mesma altura, então o fator é 0.'],
+[4,'','mc','Inserindo 30, 10 e 20 e aplicando a rotação correta, qual é a raiz final?',['20','10','30','15'],0,'É o caso de zigue-zague.','Após a dupla LR, o 20 fica no topo com 10 e 30 como filhos.'],
+[4,'','mc','Uma inserção pode gerar desbalanceamento em quantos nós?',['Em vários nós do caminho até a raiz','Exatamente um, sempre','Sempre dois','Nunca em mais de um'],0,'Pense nos ancestrais.','Vários ancestrais podem ter o fator alterado.'],
+[4,'','vf','Uma árvore com fator -1, 0 ou 1 em todos os nós é uma AVL válida.',['Verdadeiro','Falso'],0,'É a definição de AVL.','Essa é exatamente a condição de uma AVL.'],
+[4,'err fb','mc','Observe a árvore:\n   10\n     \\\n      20\n        \\\n         30\nQual é o fator de balanceamento do nó 10?',['-2','2','-1','0'],0,'A subárvore esquerda está vazia (-1).','Esquerda -1 menos direita 1 = -2: desbalanceado.'],
+[4,'','mc','A sequência 4, 2, 6, 1, 3, 5, 7 inserida em uma AVL forma uma árvore válida?',['Sim, todos os fatores estão entre -1 e 1','Não, há um fator igual a 2','Não, a raiz deveria ser 1','Depende da ordem das inserções'],0,'Desenhe a árvore final.','É uma árvore perfeita; todos os fatores são 0.'],
+[4,'','mc','Ao remover um nó com dois filhos, uma estratégia comum é',['Substituí-lo pelo sucessor ou predecessor em ordem e remover este','Apagar toda a subárvore','Trocá-lo sempre com a raiz','Não é permitido remover'],0,'Use o vizinho em ordem.','O sucessor em ordem mantém a propriedade de busca.'],
+[4,'','mc','Qual é a altura de uma AVL com três nós inseridos em ordem 1, 2, 3?',['1','2','3','0'],0,'A raiz final fica no meio.','Após a rotação, 2 é a raiz com filhos 1 e 3: altura 1.'],
+[4,'rot','mc','Ao inserir 1, 3 e 2 nessa ordem, qual rotação corrige?',['RL','RR','LL','LR'],0,'O caminho é em zigue-zague.','O 1 fica com filho direito 3, que tem filho esquerdo 2: caso RL.','RL']
+];
+
+/* ---------- ESTADO ---------- */
+let S=null, uiBusy=false;
+const cur=()=>(S.round+S.turn)%4;
+const me=()=>S.players[cur()];
+function save(){ if(!S||S.finished) return; try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} }
+function load(){ try{ const r=localStorage.getItem(KEY); return r?JSON.parse(r):null; }catch(e){ return null; } }
+function show(id){ document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active',s.id===id)); }
+function menu(){ uiBusy=false; closeModal(); $('btnContinuar').style.display=load()?'inline-block':'none'; show('tela-inicio'); }
+function addLog(m){ if(!S) return; S.log.unshift(m); S.log=S.log.slice(0,40); }
+function toast(m){ const d=document.createElement('div'); d.className='toast'; d.textContent=m; $('toasts').appendChild(d); setTimeout(()=>d.remove(),3400); }
+function openModal(html){ $('mbox').innerHTML=html; $('modal').classList.remove('hidden'); }
+function closeModal(){ $('modal').classList.add('hidden'); $('mbox').innerHTML=''; }
+
+function newGame(names){
+  S={started:true,players:names.map((n,i)=>({name:n,color:COLORS[i].c,pos:0,skip:false})),round:0,turn:0,used:[],extra:false,boss:null,log:[],finished:false,stats:{correct:[0,0,0,0],lv:[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]}};
+  uiBusy=false;
+  addLog('A corrida começou! Quem chegar primeiro ao Guardião e vencê-lo ganha.');
+  save(); show('tela-jogo'); render();
+}
+
+/* ---------- PERGUNTAS ---------- */
+function mk(i){
+  const r=QB[i]; let o,a;
+  if(r[2]==='vf'){ o=['Verdadeiro','Falso']; a=r[5]; }
+  else { const c=r[4][r[5]]; o=shuffle(r[4].slice()); a=o.indexOf(c); }
+  return {i,lvl:r[0],tags:r[1].split(' ').filter(Boolean),k:r[2],q:r[3],o,a,h:r[6],e:r[7],rt:r[8]||null};
+}
+function pickQ(lvl,tag){
+  let pool=QB.map((_,i)=>i).filter(i=>QB[i][0]===lvl&&!S.used.includes(i));
+  if(!pool.length){ S.used=S.used.filter(i=>QB[i][0]!==lvl); pool=QB.map((_,i)=>i).filter(i=>QB[i][0]===lvl); }
+  if(tag){ const t=pool.filter(i=>QB[i][1].split(' ').includes(tag)); if(t.length) pool=t; }
+  const i=pool[rand(pool.length)];
+  S.used.push(i);
+  return mk(i);
+}
+
+/* Errar uma pergunta faz o jogador daquela pergunta voltar 1 casa (mínimo: Início). No chefão, apenas repete a etapa. */
+async function stepBack(pi){
+  const p=S.players[pi];
+  if(p.pos<=0){ addLog(`${p.name} errou e já está no Início.`); render(); return; }
+  await moveSteps(-1,pi);
+  addLog(`${p.name} errou e voltou para a casa ${p.pos===0?'Início':p.pos}.`);
+  render();
+}
+
+function askQ(qo,opts={}){
+  return new Promise(resolve=>{
+    const title=opts.title||'Pergunta';
+    const pi=opts.player!==undefined?opts.player:cur();
+    const isBoss=!!opts.boss;
+    let sel=-1,locked=false,result=null;
+    const wrongMsg=isBoss?'✘ Resposta errada — repita a etapa.':(S.players[pi].pos>0?'✘ Resposta errada — volte 1 casa.':'✘ Resposta errada — você já está no Início.');
+    const draw=()=>{
+      const fbHtml = result===null ? '' :
+        `<div class="fb ${result?'good':'bad'}"><b>${result?'✔ Resposta correta!':wrongMsg}</b><br>Gabarito: ${esc(qo.o[qo.a])}<br>${esc(qo.e)}</div>
+         <div class="qfoot"><button id="qCont" class="big">Continuar</button></div>`;
+      $('mbox').innerHTML=`
+        <div class="qhead"><span class="badge">${esc(title)}</span><span class="badge lv${qo.lvl}">Nível ${qo.lvl} · ${LV[qo.lvl-1]}</span></div>
+        <div class="qtext">${esc(qo.q)}</div>
+        <div class="opts">${qo.o.map((t,i)=>{
+          let c='opt';
+          if(locked&&i===qo.a) c+=' right';
+          else if(locked&&i===sel) c+=' wrong';
+          else if(sel===i) c+=' sel';
+          return `<button class="${c}" data-i="${i}" ${locked?'disabled':''}>${esc(t)}</button>`;
+        }).join('')}</div>
+        ${locked?'':`<p class="mut" style="font-size:13px;margin:10px 0 0">${esc(S.players[pi].name)} responde. Escolha a alternativa e confirme.</p>
+        <div class="qfoot"><button id="qOk" class="big" ${sel<0?'disabled':''}>Confirmar resposta</button></div>`}
+        ${fbHtml}`;
+      $('mbox').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{ if(locked) return; sel=+b.dataset.i; draw(); });
+      const ok=$('qOk'); if(ok) ok.onclick=()=>{
+        if(sel<0||locked) return;
+        locked=true; result=sel===qo.a;
+        if(!isBoss&&result){ S.stats.correct[pi]++; S.stats.lv[pi][qo.lvl-1]++; }
+        draw();
+        $('qCont').onclick=async()=>{
+          closeModal();
+          if(!result&&!isBoss) await stepBack(pi);
+          resolve(result);
+        };
+      };
+    };
+    openModal('');
+    draw();
+  });
+}
+
+function showInfo(title,html,btn){
+  return new Promise(res=>{
+    openModal(`<h2>${esc(title)}</h2><div>${html}</div><div class="qfoot"><button id="iok" class="big">${esc(btn)}</button></div>`);
+    $('iok').onclick=()=>{ closeModal(); res(); };
+  });
+}
+function showChoice(title,text,labels){
+  return new Promise(res=>{
+    openModal(`<h2>${esc(title)}</h2><p>${esc(text)}</p>${labels.map((l,i)=>`<button class="opt" data-c="${i}">${esc(l)}</button>`).join('')}`);
+    $('mbox').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{ closeModal(); res(+b.dataset.c); });
+  });
+}
+function showCard(deckKey){
+  return new Promise(res=>{
+    const deck=DECKS[deckKey]; const card=deck[rand(deck.length)];
+    openModal(`<div class="deck d-${deckKey}"><div class="deckname">${DECK_NAMES[deckKey]}</div><div class="cardbig">✦<p style="margin:0;font-size:22px">${esc(card.t)}</p></div><div class="qfoot"><button id="ap" class="big">Aplicar carta</button></div></div>`);
+    $('ap').onclick=()=>{ closeModal(); res(card); };
+  });
+}
+
+/* ---------- AÇÕES DAS CASAS ---------- */
+async function moveSteps(n,pi=cur()){
+  const p=S.players[pi]; const dir=n>=0?1:-1;
+  for(let k=0;k<Math.abs(n);k++){
+    const np=Math.min(30,Math.max(0,p.pos+dir));
+    if(np===p.pos) break;
+    p.pos=np; render(); await sleep(260);
+  }
+}
+async function applyCard(card,deckKey,lvl){
+  addLog(`Carta: "${card.t}"`);
+  switch(card.f){
+    case 'mover+3': await moveSteps(3); await resolveTile(); break;
+    case 'mover+2': await moveSteps(2); await resolveTile(); break;
+    case 'mover+1': await moveSteps(1); await resolveTile(); break;
+    case 'mover-2': await moveSteps(-2); break;
+    case 'mover-1': await moveSteps(-1); break;
+    case 'extra': S.extra=true; break;
+    case 'pular': me().skip=true; break;
+    case 'extraQ': await askQ(pickQ(lvl),{title:'Pergunta extra'}); break;
+    case 'Q': await askQ(pickQ(lvl,card.pool),{title:'Carta do conhecimento'}); break;
+  }
+  render();
+}
+async function drawAndApply(deckKey,lvl){ const c=await showCard(deckKey); await applyCard(c,deckKey,lvl); }
+
+async function resolveTile(){
+  const pl=me(); const p=pl.pos; const t=TILE[p];
+  if(!t) return;
+  const lvl=levelOf(p);
+  addLog(`${pl.name} caiu em: ${TI[t][1]}.`); render();
+  switch(t){
+    case 'q': await askQ(pickQ(lvl),{title:'Pergunta'}); break;
+    case 'obs': await askQ(pickQ(lvl),{title:'Obstáculo'}); break;
+    case 'esp': await askQ(pickQ(lvl),{title:'Desafio especial'}); break;
+    case 'pausa': await showInfo('Ponto de encontro','<p>Respirem fundo. Em uma AVL, cada nó guarda um equilíbrio pequeno e preciso: a diferença entre os dois lados nunca passa de 1. Continuem!</p>','Continuar'); break;
+    case 'bonus': await showInfo('Casa bônus','<p>Avance duas casas!</p>','Avançar'); await moveSteps(2); await resolveTile(); break;
+    case 'sorte': await drawAndApply('sorte',lvl); break;
+    case 'azar': await drawAndApply('azar',lvl); break;
+    case 'carta': { const ks=['sorte','azar','conhecimento','cooperacao']; await drawAndApply(ks[rand(4)],lvl); break; }
+    case 'rot': await askQ(pickQ(Math.max(3,lvl),'rot'),{title:'Casa da rotação'}); break;
+    case 'conhec': await askQ(pickQ(lvl),{title:'Casa do conhecimento'}); break;
+    case 'erro': { const c=await showChoice('Casa do erro','Escolha: resolver uma questão extra ou voltar 1 casa?',['Resolver questão extra','Voltar 1 casa']); if(c===0) await askQ(pickQ(lvl),{title:'Questão extra'}); else await moveSteps(-1); break; }
+    case 'boss': await bossFight(cur()); break;
+  }
+}
+
+/* ---------- CHEFÃO: árvore AVL real gerada pelo algoritmo ---------- */
+const BOSS_SEQS=[[10,5,3,20,8,15,25],[30,20,10,5,15,25,40],[40,20,50,10,30,5,4]];
+function avlSim(seq){
+  let first=null;
+  const H=n=>n?n.h:-1;
+  const upd=n=>{n.h=1+Math.max(H(n.l),H(n.r));};
+  const rotR=y=>{const x=y.l;y.l=x.r;x.r=y;upd(y);upd(x);return x;};
+  const rotL=x=>{const y=x.r;x.r=y.l;y.l=x;upd(x);upd(y);return y;};
+  const ins=(n,v)=>{
+    if(!n) return {k:v,l:null,r:null,h:0};
+    if(v<n.k) n.l=ins(n.l,v); else n.r=ins(n.r,v);
+    upd(n);
+    const bf=H(n.l)-H(n.r);
+    if(bf>1){ const type=H(n.l.l)>=H(n.l.r)?'LL':'LR'; if(!first) first={k:n.k,bf,type}; if(type==='LR') n.l=rotL(n.l); return rotR(n); }
+    if(bf<-1){ const type=H(n.r.r)>=H(n.r.l)?'RR':'RL'; if(!first) first={k:n.k,bf,type}; if(type==='RL') n.r=rotR(n.r); return rotL(n); }
+    return n;
+  };
+  let root=null; for(const v of seq) root=ins(root,v);
+  return {root:{k:root.k},first,h:H(root)};
+}
+function makeBossSteps(seq){
+  const sim=avlSim(seq);
+  const mk2=(q,c,w,e)=>{ const o=shuffle([c,...w]); return {q,o,a:o.indexOf(c),e,h:'',lvl:4,k:'mc',rt:null,tags:[]}; };
+  const others=(c,n)=>shuffle(seq.map(String).filter(x=>x!==String(c))).slice(0,n);
+  const bfOk=fmt(sim.first.bf);
+  return [
+    mk2('Após inserir todos os valores na ordem dada, qual é a raiz da AVL?',String(sim.root.k),others(sim.root.k,3),'A raiz final é o nó que ficou no topo depois de todas as rotações.'),
+    mk2('Durante as inserções, qual nó ficou desbalanceado pela primeira vez?',String(sim.first.k),others(sim.first.k,3),'Ele foi o primeiro ancestral com fator +2 ou -2.'),
+    mk2('Qual era o fator de balanceamento desse nó no momento do desbalanceamento?',bfOk,shuffle(['+2','-2','+1','-1','0','+3','-3'].filter(x=>x!==bfOk)).slice(0,3),'Fator = altura da esquerda − altura da direita, já com a inserção feita.'),
+    mk2('Qual rotação corrige esse desbalanceamento?',sim.first.type,['LL','RR','LR','RL'].filter(x=>x!==sim.first.type),'O tipo depende do lado do desbalanceio e do sinal do filho envolvido.'),
+    mk2('Qual é a altura da AVL final (folha tem altura 0)?',String(sim.h),[String(sim.h+1),String(sim.h+2),String(sim.h-1)],'Conte os níveis da árvore final, já balanceada.')
+  ];
+}
+async function bossFight(owner){
+  if(!S.boss){ const seq=BOSS_SEQS[rand(BOSS_SEQS.length)]; S.boss={owner,step:0,intro:false,seq,steps:makeBossSteps(seq)}; save(); }
+  const pl=S.players[S.boss.owner];
+  if(!S.boss.intro){
+    await showInfo('Guardião do Equilíbrio',`<div class="boss">🤖</div><p>${esc(pl.name)} enfrenta o Guardião sozinho. A sequência de inserção é:</p><div class="seq">${S.boss.seq.join(' → ')}</div><p>Acerte as 5 etapas para vencer imediatamente. Um erro não faz voltar casa: a etapa é repetida até acertar.</p>`,'Enfrentar o Guardião');
+    S.boss.intro=true; save();
+  }
+  while(S.boss.step<S.boss.steps.length){
+    const st=S.boss.steps[S.boss.step];
+    const ok=await askQ(Object.assign({},st),{title:`Chefão · Etapa ${S.boss.step+1}/5 · ${pl.name}`,boss:true,player:S.boss.owner});
+    if(ok){ S.boss.step++; addLog(`${pl.name} acertou a etapa ${S.boss.step}/5 do Guardião.`); save(); }
+    else addLog(`${pl.name} errou a etapa do Guardião e vai repetir.`);
+  }
+  gameOver(S.boss.owner);
+}
+
+/* ---------- FIM DE JOGO ---------- */
+function gameOver(winIdx){
+  closeModal(); uiBusy=false;
+  const w=S.players[winIdx];
+  addLog(`🏆 ${w.name} venceu o Guardião e alcançou o Equilíbrio!`);
+  S.finished=true;
+  try{ localStorage.removeItem(KEY); }catch(e){}
+  const order=[winIdx,...S.players.map((_,i)=>i).filter(i=>i!==winIdx).sort((a,b)=>S.players[b].pos-S.players[a].pos||S.stats.correct[b]-S.stats.correct[a])];
+  $('vitTitle').textContent=`🏆 ${w.name} alcançou o Equilíbrio!`;
+  $('vitInfo').innerHTML=`<p>Classificação final:</p><table class="rank"><tr><th>#</th><th>Jogador</th><th>Casa</th><th>Acertos</th></tr>${order.map((i,k)=>`<tr><td>${k+1}º</td><td><span class="dot" style="background:${S.players[i].color}"></span> ${esc(S.players[i].name)}</td><td>${S.players[i].pos>=30?'Guardião (30)':S.players[i].pos===0?'Início':S.players[i].pos}</td><td>${S.stats.correct[i]}</td></tr>`).join('')}</table>`;
+  show('tela-vitoria');
+}
+
+/* ---------- RENDERIZAÇÃO ---------- */
+function leaderIdx(){ let b=0; S.players.forEach((p,i)=>{ if(p.pos>S.players[b].pos) b=i; }); return b; }
+function renderBoard(){
+  let s='';
+  const pts=[START,...PTS].map(p=>p.join(',')).join(' ');
+  s+=`<polyline points="${pts}" fill="none" stroke="#1e3a6e" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>`;
+  s+=`<polyline points="${pts}" fill="none" stroke="#38bdf8" stroke-width="3" stroke-dasharray="8 8" opacity=".6"/>`;
+  REGIONS.forEach(r=>{ const [x,y]=PTS[r.from-1]; s+=`<text x="${x-30}" y="${y-44}" fill="${r.c}" font-size="16" font-weight="700">${esc(r.n)}</text>`; });
+  s+=`<g><circle cx="${START[0]}" cy="${START[1]}" r="24" fill="#0b1430" stroke="#fff" stroke-width="2"/><text x="${START[0]}" y="${START[1]+4}" font-size="11" text-anchor="middle" fill="#fff">INÍCIO</text></g>`;
+  PTS.forEach((p,i)=>{
+    const pos=i+1; const t=TILE[pos]; const [icon,,col]=TI[t]; const r=pos===30?36:26;
+    s+=`<g class="tiles"><circle cx="${p[0]}" cy="${p[1]}" r="${r}" fill="#0b1430" stroke="${col}" stroke-width="3"/><text x="${p[0]}" y="${p[1]-r+12}" font-size="12" fill="#8ea4c9" text-anchor="middle">${pos}</text><text x="${p[0]}" y="${p[1]+8}" font-size="20" text-anchor="middle">${icon}</text></g>`;
+  });
+  S.players.forEach((pl,i)=>{
+    const pt=pl.pos===0?START:PTS[pl.pos-1]; const o=OFF[i];
+    const cls=i===cur()?'pulse':'';
+    s+=`<g class="${cls}"><circle cx="${pt[0]+o[0]}" cy="${pt[1]+o[1]}" r="11" fill="${pl.color}" stroke="#fff" stroke-width="2.5"/><text x="${pt[0]+o[0]}" y="${pt[1]+o[1]+4}" font-size="11" font-weight="700" text-anchor="middle" fill="#0b1430">${esc((pl.name||'?')[0].toUpperCase())}</text></g>`;
+  });
+  $('board').innerHTML=s;
+}
+function render(){
+  if(!S||!S.started) return;
+  const p=me(); const lead=leaderIdx();
+  $('round').textContent=S.round+1;
+  $('turnName').innerHTML=`<span style="color:${p.color}">●</span> ${esc(p.name)}`;
+  $('btnRoll').disabled=uiBusy;
+  $('status').innerHTML=uiBusy?'Aguardem...':`Vez de <b>${esc(p.name)}</b>${S.extra?' (jogue novamente!)':''}. Lance o dado.`;
+  const ranked=S.players.map((_,i)=>i).sort((a,b)=>S.players[b].pos-S.players[a].pos||S.players.indexOf(S.players[a])-S.players.indexOf(S.players[b]));
+  $('players').innerHTML=ranked.map((i,k)=>{ const pl=S.players[i]; return `<div class="pl ${i===cur()?'act':''} ${i===lead&&pl.pos>0?'lead':''}"><span class="mut">${k+1}º</span><span class="dot" style="background:${pl.color}"></span><b>${esc(pl.name)}</b>${i===lead&&pl.pos>0?'<span title="Líder">👑</span>':''}<span class="mut">${pl.pos===0?'Início':'Casa '+pl.pos+' · '+REG_OF(pl.pos)} · acertos ${S.stats.correct[i]}</span>${pl.skip?'<span class="warn">vez perdida</span>':''}</div>`; }).join('');
+  $('log').innerHTML=S.log.map(l=>`<div>${esc(l)}</div>`).join('');
+  renderBoard();
+}
+
+/* ---------- DADO E TURNOS ---------- */
+function rollDice(){
+  return new Promise(res=>{
+    const el=$('dice'); el.classList.add('rolling'); let n=0;
+    const iv=setInterval(()=>{
+      el.textContent=FACES[rand(6)]; n++;
+      if(n>=12){ clearInterval(iv); const v=rand(6)+1; el.textContent=FACES[v-1]; el.classList.remove('rolling'); res(v); }
+    },70);
+  });
+}
+async function doTurn(){
+  if(uiBusy||!S||S.finished) return;
+  uiBusy=true; render();
+  const pl=me();
+  const d=await rollDice();
+  addLog(`${pl.name} tirou ${d}.`); render();
+  await moveSteps(d);
+  await resolveTile();
+  if(S.finished) return;
+  uiBusy=false;
+  endTurn();
+}
+function advance(){ S.turn++; if(S.turn>=4){ S.turn=0; S.round++; addLog('Nova rodada: a ordem de jogo foi alternada.'); } }
+function endTurn(){
+  if(S.finished) return;
+  if(S.extra){ S.extra=false; addLog('Jogue novamente!'); }
+  else {
+    advance();
+    let g=0;
+    while(S.players[cur()].skip&&g<4){ const pl=S.players[cur()]; pl.skip=false; addLog(`${pl.name} perde a vez.`); advance(); g++; }
+  }
+  save(); render();
+}
+
+const RULES=`<ul style="line-height:1.7">
+<li><b>Objetivo:</b> cada jogador corre sozinho até a casa 30 e enfrenta o Guardião do Equilíbrio. QUEM CHEGAR PRIMEIRO E VENCER O GUARDIÃO GANHA.</li>
+<li><b>Turnos:</b> na sua vez, lance o dado e cumpra a casa onde cair.</li>
+<li><b>Errar pergunta:</b> você volta 1 casa (nunca abaixo do Início). No chefão, errar apenas repete a etapa.</li>
+<li><b>Casas:</b> perguntas, sorte, azar, cartas surpresa, desafio especial, ponto de encontro, obstáculos, bônus, rotação, conhecimento e erro.</li>
+<li><b>Chefão:</b> na casa 30 o Guardião apresenta uma sequência de inserções. O jogador responde 5 etapas (nó desbalanceado, fator, rotação e altura final). Acertar as 5 = vitória imediata.</li>
+<li><b>Sem vidas, moedas, loja ou conquistas.</b> É uma corrida de conhecimento.</li>
+<li><b>Progresso:</b> salvo automaticamente neste navegador.</li>
+</ul>`;
+
+function buildForm(){
+  $('formJ').innerHTML=COLORS.map((c,i)=>`<div class="pRow"><span class="pawn" style="background:${c.c}"></span><input id="pn${i}" maxlength="14" value="Jogador ${i+1}"><small>Peão ${c.n}</small></div>`).join('');
+}
+
+/* ---------- EVENTOS ---------- */
+$('instrBox').innerHTML=RULES;
+$('btnNovo').onclick=()=>{ buildForm(); show('tela-jogadores'); };
+$('btnComo').onclick=()=>show('tela-instr');
+$('btnContinuar').onclick=()=>{ const d=load(); if(d&&d.started&&!d.finished){ S=d; uiBusy=false; show('tela-jogo'); render(); } };
+$('btnIniciar').onclick=()=>{ const names=COLORS.map((c,i)=>($('pn'+i).value.trim()||('Jogador '+(i+1)))); newGame(names); };
+$('btnRoll').onclick=()=>doTurn();
+$('btnRules').onclick=()=>{ showInfo('Como jogar',RULES,'Entendi'); };
+$('btnMenu').onclick=()=>{ if(!uiBusy) menu(); };
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{ if(b.dataset.go==='tela-inicio') menu(); else show(b.dataset.go); });
+document.querySelectorAll('[data-new]').forEach(b=>b.onclick=()=>{ buildForm(); show('tela-jogadores'); });
+
+menu();
+</script>
+</body>
+</html>

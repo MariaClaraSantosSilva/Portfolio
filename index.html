@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Maria Clara Santos da Silva | Portfólio de Dados e Tecnologia</title>
+  <meta name="description" content="Portfólio de Maria Clara Santos da Silva, estudante de Sistemas de Informação na UPE em busca de estágio em Análise de Dados e BI.">
+  <meta name="theme-color" content="#FFE8F0">
+  <link rel="icon" type="image/png" href="assets/sprites/coracao.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Silkscreen:wght@400;700&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="skip" href="#conteudo" id="skip"></a>
+  <header class="top" id="top"></header>
+  <main id="conteudo" tabindex="-1">
+    <section class="fase" id="fase-start"></section>
+    <section class="fase" id="fase-quests" hidden></section>
+    <section class="fase" id="fase-character" hidden></section>
+    <section class="fase" id="fase-save" hidden></section>
+  </main>
+  <footer class="chao" id="rodape"></footer>
+  <dialog class="modal" id="modal" aria-labelledby="modal-titulo"></dialog>
+
+  <!-- Caixa de diálogo única: o app.js a move para a fase ou projeto aberto -->
+  <div class="fala" id="fala">
+    <img class="fala-sprite" id="fala-sprite" alt="">
+    <div class="fala-caixa">
+      <span class="fala-nome">Maria Clara</span>
+      <p class="fala-texto" id="fala-texto" aria-hidden="true"></p>
+      <button class="fala-botao" id="fala-botao" type="button"></button>
+    </div>
+    <p class="sr" id="fala-sr" aria-live="polite"></p>
+  </div>
+
+  <noscript>
+    <p>Este portfólio usa JavaScript. Projetos: <a href="https://github.com/MariaClaraSantosSilva">github.com/MariaClaraSantosSilva</a></p>
+  </noscript>
+  <script src="config.js"></script>
+  <script src="js/icones.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
