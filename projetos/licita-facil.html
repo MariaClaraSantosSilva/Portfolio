@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<!-- A janela do sistema tem 1160 x 750: no celular a página abre inteira e aceita zoom -->
+<meta name="viewport" content="width=1180">
+<title>LicitaFácil — Gestão de Licitações</title>
+<link rel="icon" href="data:,">
+<style>
+  html, body { margin: 0; height: 100%; background: #15233B; color: #fff; font: 400 18px/1.5 "Segoe UI", system-ui, sans-serif; }
+  #tela { width: 100%; height: 100%; min-width: 1160px; min-height: 750px; }
+  #carregando { position: fixed; inset: 0; z-index: 2; display: grid; place-content: center; justify-items: center; gap: 10px; padding: 24px; text-align: center; background: #15233B; }
+  #carregando[hidden] { display: none; }
+  h1 { margin: 0; font-size: 40px; line-height: 1.2; }
+  p { margin: 0; max-width: 34em; color: #B8C2D6; }
+  p b { color: #fff; }
+  progress { width: 280px; height: 8px; margin: 14px 0; accent-color: #2563EB; }
+  a { color: #fff; }
+</style>
+</head>
+<body>
+<div id="carregando" role="status">
+  <h1>LicitaFácil</h1>
+  <p id="slogan"></p>
+  <progress id="barra"></progress>
+  <p id="aviso"></p>
+  <p id="dica"></p>
+  <p><small>Built with <a href="https://cheerpj.com" target="_blank" rel="noopener">CheerpJ</a></small></p>
+</div>
+<div id="tela"></div>
+<script src="https://cjrtnc.leaningtech.com/5.0/loader.js"></script>
+<script type="module">
+  // LicitaFacil.jar é o código do repositório LicitaFacil, compilado para Java 8, que abre mais rápido no navegador
+  const $ = (id) => document.getElementById(id);
+  let en = false;
+  try { en = localStorage.getItem("mc-lang") === "en"; } catch {}
+  const L = (pt, ingles) => (en ? ingles : pt);
+  if (en) document.documentElement.lang = "en";
+  $("slogan").textContent = L("Gestão de Licitações", "Public procurement management (system in Portuguese)");
+  $("aviso").textContent = L("Abrindo o sistema original em Java. A primeira vez leva cerca de meio minuto.", "Opening the original Java system. The first time takes about half a minute.");
+  $("dica").innerHTML = L("Dica: no Dashboard, clique em <b>Gerar dados de exemplo</b>.", "Tip: on the Dashboard, click <b>Gerar dados de exemplo</b> to load sample data.");
+  const falhou = () => { $("barra").hidden = true; $("aviso").textContent = L("Não foi possível abrir o sistema agora. Recarregue a página para tentar de novo.", "The system could not be opened right now. Reload the page to try again."); };
+  try {
+    await cheerpjInit({ version: 8, status: "none", javaProperties: ["user.language=pt", "user.country=BR"] });
+    cheerpjCreateDisplay(-1, -1, $("tela"));
+    // a janela do Java aparece como elementos dentro da tela: a espera sai 4 s depois, com a tela já desenhada
+    const espera = setInterval(() => { if ($("tela").querySelector("canvas")) { clearInterval(espera); setTimeout(() => { $("carregando").hidden = true; }, 4000); } }, 300);
+    await cheerpjRunJar("/app" + new URL("LicitaFacil.jar", location.href).pathname);
+  } catch (erro) { console.error(erro); falhou(); }
+</script>
+</body>
+</html>

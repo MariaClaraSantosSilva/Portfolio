@@ -26,6 +26,7 @@ for (const p of C.projetos) {
   for (const tag of p.tags) if (!tags.includes(tag)) erros.push(`${p.id}: tag sem filtro: ${tag}`);
   if (!ICONES[p.icone]) erros.push(`${p.id}: ícone inexistente: ${p.icone}`);
   for (const d of Object.values(p.demo || {})) arquivo(d, p.id);
+  if (p.sistema) arquivo(p.sistema, p.id);
   if (p.simulador && !ctx.window.SIMULADORES[p.simulador]) erros.push(`${p.id}: simulador inexistente: ${p.simulador}`);
   for (const v of p.previews) arquivo(v.imagem, p.id);
 }

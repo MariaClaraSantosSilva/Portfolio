@@ -227,6 +227,7 @@
     const p = C.projetos.find((x) => x.id === id), url = e(p.demo);
     rodando = true;
     montarModal(p, `
+      ${p.sistema ? `<p class="acoes" style="margin-bottom:12px"><a class="btn mini rosa" href="${e(p.sistema)}" ${externo}>${e(U.abrirSistema)}${novaAba()}</a></p>` : ""}
       ${p.demo ? `<iframe class="projeto-site" src="${url}" title="${e(p.nome)}"></iframe>` : `<div id="simulador"></div><p class="nota">${e(U.simulacao)}</p>`}
       <div class="acoes rodape-projeto">
         <button class="btn mini" type="button" data-projeto="${p.id}">${e(U.verDetalhes)}</button>

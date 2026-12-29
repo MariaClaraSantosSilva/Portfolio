@@ -103,6 +103,7 @@ window.CONFIG = {
      Use "problema" ou "sobre" para o texto longo.
      demo:      página que abre dentro do portfólio (jogo: true troca o botão para "Jogar")
      simulador: licita | portaria   (ficam em js/simuladores.js)
+     sistema: página externa com o sistema original (opcional)
      repo:      link discreto "Ver código no GitHub"
      Listas vazias [] e textos "" simplesmente não aparecem. */
   filtros: [
@@ -173,6 +174,7 @@ for (Edital e : gestorEditais.listarTodos()) {
       previews: [],   // cole aqui: { imagem: "assets/previews/licita-dashboard.png", alt: { pt: "Dashboard", en: "Dashboard" } }
       repo: "https://github.com/MariaClaraSantosSilva/LicitaFacil/tree/main/Licita_Facil_Projeto/LicitaFacil",
       simulador: "licita",
+      sistema: "projetos/licita-facil.html",
       fala: { sprite: "notebook-mesa", texto: { pt: "Pegar uma lei complexa e transformar em um fluxo claro e transparente é um dos meus desafios favoritos.", en: "Turning complex legislation into a clear, transparent workflow is one of my favorite challenges." } },
     },
 
@@ -419,6 +421,7 @@ const ins=(n,v)=>{
     abrirProjeto: { pt: "Abrir projeto", en: "Open project" },
     jogar: { pt: "Jogar", en: "Play" },
     verDetalhes: { pt: "Ver detalhes", en: "See details" },
+    abrirSistema: { pt: "Abrir sistema original", en: "Open the original system" },
     telaCheia: { pt: "Abrir em tela cheia", en: "Open full screen" },
     simulacao: { pt: "Simulação no navegador, feita a partir das regras do código em Java. Nada do que você digitar é enviado ou salvo.", en: "Browser simulation built from the rules in the Java code. Nothing you type is sent or saved." },
     fechar: { pt: "Fechar", en: "Close" },
