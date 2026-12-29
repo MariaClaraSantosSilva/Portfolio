@@ -256,7 +256,7 @@ public void registrarChegada() {
       ],
       arquitetura: [
         { nome: { pt: "Estado", en: "State" }, desc: { pt: "Partida salva no navegador (localStorage)", en: "Match saved in the browser (localStorage)" } },
-        { nome: { pt: "Tabuleiro", en: "Board" }, desc: { pt: "Desenhado em SVG a cada jogada", en: "Drawn in SVG on every move" } },
+        { nome: { pt: "Tabuleiro", en: "Board" }, desc: { pt: "Ilustrado em SVG, com peões animados", en: "Illustrated in SVG, with animated pawns" } },
         { nome: { pt: "Perguntas e cartas", en: "Questions and cards" }, desc: { pt: "Sorteio por nível e por tema", en: "Drawn by level and topic" } },
         { nome: { pt: "Guardião", en: "Guardian" }, desc: { pt: "Algoritmo AVL real gera e corrige as etapas", en: "A real AVL algorithm creates and grades the steps" } },
       ],
@@ -280,7 +280,7 @@ const ins=(n,v)=>{
       previews: [
         { imagem: "assets/previews/desafio-avl.png", alt: { pt: "Tabuleiro do Desafio AVL com 30 casas, quatro peões, dado e classificação", en: "Desafio AVL board with 30 spaces, four pawns, dice and ranking" } },
       ],
-      repo: "",       // cole aqui quando publicar o repositório
+      repo: "https://github.com/MariaClaraSantosSilva/Desafio-AVL",
       demo: { pt: "projetos/desafio-avl.html", en: "projetos/desafio-avl-en.html" },
       jogo: true,
       fala: { sprite: "comemora", texto: { pt: "Aprender árvore AVL pode ser difícil… então resolvi transformar em um jogo de tabuleiro com chefão.", en: "Learning AVL trees can be tough… so I turned it into a board game with a final boss." } },
