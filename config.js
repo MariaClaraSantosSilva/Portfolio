@@ -31,8 +31,8 @@ window.CONFIG = {
     universidade: { pt: "Universidade de Pernambuco (UPE), Campus Surubim", en: "University of Pernambuco (UPE), Surubim Campus" },
     status: { pt: "Buscando estágio (Dados / Tech)", en: "Seeking internship (Data / Tech)" },
     chamada: {
-      pt: "Estudante de Sistemas de Informação em busca de estágio em Análise de Dados & BI",
-      en: "Information Systems student seeking an internship in Data Analysis & BI",
+      pt: "Estudante de Sistemas de Informação",
+      en: "Information Systems Student",
     },
     resumo: {
       pt: "Junto a base técnica da graduação com a vivência de quem organiza documentos, planilhas e fluxos no serviço público. Também estou aberta a estágios em Projetos/Processos e Desenvolvimento.",
@@ -76,10 +76,10 @@ window.CONFIG = {
   /* ---------- 4. FALAS DA PERSONAGEM ----------
      sprite = nome do arquivo em assets/sprites, sem .png */
   falas: {
-    start:     { sprite: "oi", texto: { pt: "Oi! Eu sou a Maria Clara. Que bom ter você aqui! Escolha uma pergunta no console ou explore as fases lá em cima.", en: "Hi! I'm Maria Clara. So glad you're here! Pick a question on the console or explore the stages up top." } },
-    quests:    { sprite: "notebook-pe", texto: { pt: "Estas são as minhas quests. Clique em uma para ver o problema, a arquitetura e o código.", en: "These are my quests. Click one to see the problem, the architecture and the code." } },
-    character: { sprite: "digitando", texto: { pt: "Esta é a minha ficha: formação, trabalho, extensão e cursos.", en: "This is my character sheet: education, work, outreach and courses." } },
-    save:      { sprite: "cafe", texto: { pt: "Chegamos ao save point! Vamos conversar sobre uma oportunidade?", en: "We made it to the save point! Shall we talk about an opportunity?" } },
+    start:     { sprite: "oi", texto: { pt: "Oi! Eu sou a Maria Clara. Transformo ideias, dados e regras em sistemas que realmente funcionam.", en: "Hi! I'm Maria Clara. I turn ideas, data, and rules into systems that actually work." } },
+    quests:    { sprite: "notebook-pe", texto: { pt: "Aqui cada missão abre de verdade — explore os projetos, teste o que der e veja o código só se quiser ir além.", en: "Every quest here actually opens — explore the projects, try them out, and peek at the code only if you want more." } },
+    character: { sprite: "digitando", texto: { pt: "Entre gestão pública, sala de aula e extensão, aprendi a unir organização, tecnologia e pessoas.", en: "Across public ops, teaching, and outreach, I learned to connect organization, tech, and people." } },
+    save:      { sprite: "cafe", texto: { pt: "Curtiu o que viu? Me chama no LinkedIn ou copia meu e-mail — adoro boas conversas sobre tecnologia e dados.", en: "Liked what you saw? Reach out on LinkedIn or copy my email — I love good conversations about tech and data." } },
     copiado:   { sprite: "comemora", texto: { pt: "E-mail copiado! Vou adorar receber sua mensagem.", en: "Email copied! I'd love to hear from you." } },
   },
 
@@ -99,8 +99,11 @@ window.CONFIG = {
      tags:     use os ids da lista "filtros"
      icone:    caixa | documento | arvore | robo | codigo
      codigos:  [{ titulo, codigo }]           (quantos quiser)
-     previews: [{ imagem: "assets/previews/x.png", alt: {pt,en} }]  ou  [{ terminal: "texto" }]
+     previews: [{ imagem: "assets/previews/x.png", alt: {pt,en} }]
      Use "problema" ou "sobre" para o texto longo.
+     demo:      página que abre dentro do portfólio (jogo: true troca o botão para "Jogar")
+     simulador: licita | portaria   (ficam em js/simuladores.js)
+     repo:      link discreto "Ver código no GitHub"
      Listas vazias [] e textos "" simplesmente não aparecem. */
   filtros: [
     { id: "todos", nome: { pt: "Todos", en: "All" } },
@@ -136,7 +139,7 @@ window.CONFIG = {
         { nome: "model + enums", desc: { pt: "Entidades do domínio, status e modalidades", en: "Domain entities, statuses and procurement types" } },
         { nome: "persistence", desc: { pt: "Gravação em arquivos por serialização", en: "File storage through serialization" } },
       ],
-      skills: ["Java", "Java Swing", { pt: "POO", en: "OOP" }, { pt: "Arquitetura em camadas", en: "Layered architecture" }, "Streams", { pt: "Relatórios", en: "Reporting" }],
+      skills: ["Java", "Java Swing", "Streams API", "java.time", { pt: "Serialização", en: "Serialization" }, "AWT", { pt: "POO", en: "OOP" }, { pt: "Arquitetura em camadas", en: "Layered architecture" }, { pt: "Regras de negócio", en: "Business rules" }],
       codigos: [
         {
           titulo: "GestorPropostas.java",
@@ -169,8 +172,8 @@ for (Edital e : gestorEditais.listarTodos()) {
       ],
       previews: [],   // cole aqui: { imagem: "assets/previews/licita-dashboard.png", alt: { pt: "Dashboard", en: "Dashboard" } }
       repo: "https://github.com/MariaClaraSantosSilva/LicitaFacil/tree/main/Licita_Facil_Projeto/LicitaFacil",
-      demo: "",
-      fala: { sprite: "notebook-mesa", texto: { pt: "Este une gestão pública e dados: do edital ao relatório de economia gerada.", en: "This one joins public management and data: from the call for bids to the savings report." } },
+      simulador: "licita",
+      fala: { sprite: "notebook-mesa", texto: { pt: "Pegar uma lei complexa e transformar em um fluxo claro e transparente é um dos meus desafios favoritos.", en: "Turning complex legislation into a clear, transparent workflow is one of my favorite challenges." } },
     },
 
     {
@@ -198,7 +201,7 @@ for (Edital e : gestorEditais.listarTodos()) {
         { nome: "Adapter", desc: { pt: "Isola o serviço externo de mensagens", en: "Isolates the external messaging service" } },
         { nome: "Singleton", desc: { pt: "Configuração única do condomínio", en: "Single condominium configuration" } },
       ],
-      skills: ["Java", { pt: "POO", en: "OOP" }, { pt: "Padrões de projeto", en: "Design patterns" }],
+      skills: ["Java", "Strategy", "Observer", "Adapter", "Singleton", { pt: "POO", en: "OOP" }, { pt: "Aplicação de console", en: "Console app" }],
       codigos: [
         {
           titulo: "Encomenda.java",
@@ -224,21 +227,10 @@ public void registrarChegada() {
 }`,
         },
       ],
-      previews: [
-        { terminal: `=== Residencial Jardim das Flores ===
-
---- Porteiro registra a chegada ---
-[PAINEL PORTARIA] Encomenda 'Bolo de aniversario' (Perecivel) chegou
-  para Ana Souza - apto 302 | Guardar em: Geladeira da portaria
-  | Retirar em até 2 dias
-
-1-Morador retirou  2-Prazo venceu (devolver)
-> 1
-[PAINEL PORTARIA] Encomenda 'Bolo de aniversario' retirada por Ana Souza` },
-      ],
+      previews: [],
       repo: "https://github.com/MariaClaraSantosSilva/Portaria-Digital-/tree/main/PortariaDigital",
-      demo: "",
-      fala: { sprite: "notebook-pe", texto: { pt: "Aqui usei quatro padrões de projeto para acabar com a pilha de pacotes na portaria!", en: "I used four design patterns here to get rid of the parcel pile at the front desk!" } },
+      simulador: "portaria",
+      fala: { sprite: "notebook-pe", texto: { pt: "Chega de encomenda perdida na portaria: lógica em Java pensada para resolver um problema real do dia a dia.", en: "No more lost packages at the front desk: Java logic built for a real everyday problem." } },
     },
 
     {
@@ -266,7 +258,7 @@ public void registrarChegada() {
         { nome: { pt: "Perguntas e cartas", en: "Questions and cards" }, desc: { pt: "Sorteio por nível e por tema", en: "Drawn by level and topic" } },
         { nome: { pt: "Guardião", en: "Guardian" }, desc: { pt: "Algoritmo AVL real gera e corrige as etapas", en: "A real AVL algorithm creates and grades the steps" } },
       ],
-      skills: ["JavaScript", "HTML", "CSS", "SVG", { pt: "Estruturas de dados", en: "Data structures" }],
+      skills: ["JavaScript", "HTML", "CSS", "SVG", { pt: "Árvore AVL", en: "AVL tree" }, "localStorage", { pt: "Estruturas de dados", en: "Data structures" }],
       codigos: [
         {
           titulo: "avlSim()",
@@ -287,8 +279,9 @@ const ins=(n,v)=>{
         { imagem: "assets/previews/desafio-avl.png", alt: { pt: "Tabuleiro do Desafio AVL com 30 casas, quatro peões, dado e classificação", en: "Desafio AVL board with 30 spaces, four pawns, dice and ranking" } },
       ],
       repo: "",       // cole aqui quando publicar o repositório
-      demo: "projetos/desafio-avl.html",
-      fala: { sprite: "comemora", texto: { pt: "Este dá para jogar agora mesmo! Será que você vence o Guardião do Equilíbrio?", en: "You can play this one right now! Can you beat the Guardian of Balance?" } },
+      demo: { pt: "projetos/desafio-avl.html", en: "projetos/desafio-avl-en.html" },
+      jogo: true,
+      fala: { sprite: "comemora", texto: { pt: "Aprender árvore AVL pode ser difícil… então resolvi transformar em um jogo de tabuleiro com chefão.", en: "Learning AVL trees can be tough… so I turned it into a board game with a final boss." } },
     },
 
     {
@@ -423,7 +416,11 @@ const ins=(n,v)=>{
     nivel: { pt: "Nível", en: "Level" },
     questsTitulo: { pt: "Projetos", en: "Projects" },
     filtrar: { pt: "Filtrar projetos", en: "Filter projects" },
-    abrirQuest: { pt: "Abrir quest", en: "Open quest" },
+    abrirProjeto: { pt: "Abrir projeto", en: "Open project" },
+    jogar: { pt: "Jogar", en: "Play" },
+    verDetalhes: { pt: "Ver detalhes", en: "See details" },
+    telaCheia: { pt: "Abrir em tela cheia", en: "Open full screen" },
+    simulacao: { pt: "Simulação no navegador, feita a partir das regras do código em Java. Nada do que você digitar é enviado ou salvo.", en: "Browser simulation built from the rules in the Java code. Nothing you type is sent or saved." },
     fechar: { pt: "Fechar", en: "Close" },
     problema: { pt: "O problema", en: "The problem" },
     sobre: { pt: "Sobre", en: "About" },
@@ -433,9 +430,8 @@ const ins=(n,v)=>{
     codigo: { pt: "Trechos de código", en: "Code snippets" },
     copiarCodigo: { pt: "Copiar código", en: "Copy code" },
     preview: "Preview",
-    repo: { pt: "Ver repositório", en: "View repository" },
-    demo: { pt: "Abrir demo", en: "Open demo" },
-    repoBreve: { pt: "Repositório em breve", en: "Repository coming soon" },
+    repo: { pt: "Ver código no GitHub", en: "View code on GitHub" },
+    repoBreve: { pt: "Código no GitHub em breve", en: "Code on GitHub coming soon" },
     fichaTitulo: { pt: "Experiência e formação", en: "Experience and education" },
     atributos: { pt: "Ficha", en: "Sheet" },
     curso: { pt: "Curso", en: "Degree" },

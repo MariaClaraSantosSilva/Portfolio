@@ -163,6 +163,11 @@
   }
 
   /* ---------- Fase 2: Quests ---------- */
+  const abre = (p) => p.demo || p.simulador;
+  const botaoAbrir = (p) => (abre(p) ? `<button class="btn rosa" type="button" data-abrir="${p.id}">${e(p.jogo ? U.jogar : U.abrirProjeto)}<span class="sr">: ${e(p.nome)}</span></button>` : "");
+  const linkCodigo = (p) => (p.repo
+    ? `<a class="discreto" href="${e(p.repo)}" ${externo}>${e(U.repo)}${novaAba()}</a>`
+    : p.codigos.length ? `<span class="discreto">${e(U.repoBreve)}</span>` : "");
   const doFiltro = (id) => C.projetos.filter((p) => id === "todos" || p.tags.includes(id));
 
   function renderQuests() {
@@ -179,8 +184,11 @@
             <span class="selo">${e(p.status)}</span>
             <h2>${e(p.nome)}</h2>
             <p>${e(p.resumo)}</p>
-            ${chips(p.skills.slice(0, 3))}
-            <button class="btn rosa" type="button" data-projeto="${p.id}">${e(U.abrirQuest)}<span class="sr">: ${e(p.nome)}</span></button>
+            ${chips(p.skills.slice(0, 5))}
+            <div class="acoes">
+              ${botaoAbrir(p)}
+              <button class="btn ${abre(p) ? "" : "rosa"}" type="button" data-projeto="${p.id}">${e(U.verDetalhes)}<span class="sr">: ${e(p.nome)}</span></button>
+            </div>
           </div>
         </li>`).join("")}</ul>`;
     $$("[data-filtro]").forEach((b) => (b.onclick = () => {
@@ -188,11 +196,45 @@
       guardarFala(); renderQuests(); colocarFala();
       $(`[data-filtro="${filtro}"]`).focus();
     }));
-    $$("[data-projeto]").forEach((b) => (b.onclick = () => abrirProjeto(b.dataset.projeto)));
+    ligarProjetos($("#fase-quests"));
+  }
+  function ligarProjetos(el) {
+    $$("[data-projeto]", el).forEach((b) => (b.onclick = () => abrirProjeto(b.dataset.projeto)));
+    $$("[data-abrir]", el).forEach((b) => (b.onclick = () => rodarProjeto(b.dataset.abrir)));
   }
 
   /* ---------- Modal do projeto ---------- */
   const modal = $("#modal");
+  let rodando = false; // projeto aberto: clique fora não descarta o progresso
+
+  function montarModal(p, corpo, classe = "") {
+    guardarFala();
+    modal.className = `modal ${classe}`;
+    modal.innerHTML = `
+      <header class="modal-topo"><h2 id="modal-titulo">${e(p.nome)}</h2><button class="btn mini" type="button" id="modal-fechar">${e(U.fechar)}</button></header>
+      <div class="modal-corpo"><div data-fala></div>${corpo}</div>`;
+    $("#modal-fechar").onclick = () => modal.close();
+    $("[data-fala]", modal).append(fala);
+    ligarProjetos(modal);
+    if (modal.open) $("#modal-fechar").focus();
+    else { modal.showModal(); dizer(p.fala); }
+    modal.scrollTop = 0;
+    bip(784, 0.1);
+  }
+
+  /* O projeto em si: página em iframe ou simulador de js/simuladores.js */
+  function rodarProjeto(id) {
+    const p = C.projetos.find((x) => x.id === id), url = e(p.demo);
+    rodando = true;
+    montarModal(p, `
+      ${p.demo ? `<iframe class="projeto-site" src="${url}" title="${e(p.nome)}"></iframe>` : `<div id="simulador"></div><p class="nota">${e(U.simulacao)}</p>`}
+      <div class="acoes rodape-projeto">
+        <button class="btn mini" type="button" data-projeto="${p.id}">${e(U.verDetalhes)}</button>
+        ${p.demo ? `<a class="btn mini" href="${url}" ${externo}>${e(U.telaCheia)}${novaAba()}</a>` : ""}
+        ${linkCodigo(p)}
+      </div>`, p.demo ? "aberto site" : "aberto");
+    if (p.simulador) window.SIMULADORES[p.simulador]($("#simulador"), lang);
+  }
 
   function abrirProjeto(id) {
     const p = C.projetos.find((x) => x.id === id);
@@ -207,26 +249,18 @@
         </div>
         <pre tabindex="0"><code></code></pre>
       </div>` : "";
-    const previews = p.previews.map((v) => (v.imagem
-      ? `<img class="preview" src="${e(v.imagem)}" alt="${e(v.alt)}" loading="lazy">`
-      : `<pre class="terminal" tabindex="0">${e(v.terminal)}</pre>`)).join("");
+    const previews = p.previews.map((v) => `<img class="preview" src="${e(v.imagem)}" alt="${e(v.alt)}" loading="lazy">`).join("");
 
-    modal.innerHTML = `
-      <header class="modal-topo"><h2 id="modal-titulo">${e(p.nome)}</h2><button class="btn mini" type="button" id="modal-fechar">${e(U.fechar)}</button></header>
-      <div class="modal-corpo">
-        <div data-fala></div>
+    rodando = false;
+    montarModal(p, `
         <p class="modal-resumo">${e(p.resumo)}</p>
-        <div class="acoes">
-          ${p.demo ? `<a class="btn rosa" href="${e(p.demo)}" ${externo}>${e(U.demo)}${novaAba()}</a>` : ""}
-          ${p.repo ? `<a class="btn ${p.demo ? "" : "rosa"}" href="${e(p.repo)}" ${externo}>${e(U.repo)}${novaAba()}</a>` : p.codigos.length ? `<span class="btn off">${e(U.repoBreve)}</span>` : ""}
-        </div>
+        <div class="acoes">${botaoAbrir(p)}${linkCodigo(p)}</div>
         <div class="modal-grade">
           <div>${bloco(p.problema ? U.problema : U.sobre, `<p>${e(p.problema || p.sobre)}</p>`)}${bloco(U.destaques, lista && `<ul class="lista">${lista}</ul>`)}</div>
           <div>${bloco(U.arquitetura, camadas && `<ul class="camadas">${camadas}</ul>`)}${bloco(U.skills, chips(p.skills))}</div>
         </div>
         ${bloco(U.codigo, codigo)}
-        ${bloco(U.preview, previews)}
-      </div>`;
+        ${bloco(U.preview, previews)}`);
 
     if (p.codigos.length) {
       let atual = 0;
@@ -239,15 +273,9 @@
       $(".copiar").onclick = (ev) => copiar(p.codigos[atual].codigo, ev.currentTarget, U.copiarCodigo);
       mostrar(0);
     }
-    $("#modal-fechar").onclick = () => modal.close();
-    guardarFala(); $("[data-fala]", modal).append(fala);
-    modal.showModal();
-    modal.scrollTop = 0;
-    bip(784, 0.1);
-    dizer(p.fala);
   }
-  modal.onclick = (ev) => { if (ev.target === modal) modal.close(); }; // clique no fundo
-  modal.onclose = () => { guardarFala(); modal.innerHTML = ""; colocarFala(); dizer(C.falas[fase]); };
+  modal.onclick = (ev) => { if (ev.target === modal && !rodando) modal.close(); }; // clique no fundo
+  modal.onclose = () => { if (modal.open) return; guardarFala(); modal.innerHTML = ""; colocarFala(); dizer(C.falas[fase]); };
 
   /* ---------- Fase 3: Character Sheet ---------- */
   function renderCharacter() {
