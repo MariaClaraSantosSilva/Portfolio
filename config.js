@@ -15,15 +15,15 @@ window.CONFIG = {
   links: {
     github: "https://github.com/MariaClaraSantosSilva",
     linkedin: "https://www.linkedin.com/in/maria-clara-santos-71232736a",     // ex.: "https://www.linkedin.com/in/seu-usuario"
-    email: "",        // ex.: "voce@email.com"
-    curriculo: "",    // ex.: "assets/curriculo.pdf"  ou  { pt: "assets/curriculo-pt.pdf", en: "assets/resume-en.pdf" }
+    email: "mariaclaracontato.dev@gmail.com",        // ex.: "voce@email.com"
+    curriculo: "assets/curriculo-maria-clara.pdf",    // ex.: "assets/curriculo.pdf"  ou  { pt: "assets/curriculo-pt.pdf", en: "assets/resume-en.pdf" }
   },
 
   /* ---------- 2. PERFIL ---------- */
   perfil: {
     nome: "Maria Clara",
     sobrenome: "Santos da Silva",
-    periodoAtual: 3,      // atualize a cada semestre: move a barra de XP
+    periodoAtual: 4,      // atualize a cada semestre: move a barra de XP
     totalPeriodos: 8,
     formatura: "2029.1",
     local: { pt: "Bom Jardim, Pernambuco, Brasil", en: "Bom Jardim, Pernambuco, Brazil" },
@@ -58,19 +58,19 @@ window.CONFIG = {
 
   /* ---------- 3. STACK (nivel de 1 a 5, revise com sinceridade) ---------- */
   niveis: {
-    1: { pt: "Iniciando", en: "Starting" },
-    2: { pt: "Praticando", en: "Practicing" },
-    3: { pt: "Aplicando em projetos", en: "Applying in projects" },
-    4: { pt: "Autônoma", en: "Independent" },
-    5: { pt: "Avançada", en: "Advanced" },
+    1: { pt: "Iniciante", en: "Beginner" },
+    2: { pt: "Básico", en: "Basic" },
+    3: { pt: "Intermediário", en: "Intermediate" },
+    4: { pt: "Intermediário/avançado", en: "Upper intermediate" },
+    5: { pt: "Avançado", en: "Advanced" },
   },
   stack: [
-    { nome: "SQL", nivel: 2, uso: { pt: "Consultar, filtrar e cruzar dados para análise.", en: "Querying, filtering and joining data for analysis." } },
-    { nome: "Python", nivel: 2, uso: { pt: "Tratamento e análise de dados.", en: "Data cleaning and analysis." } },
-    { nome: { pt: "Modelagem de Dados", en: "Data Modeling" }, nivel: 2, uso: { pt: "Entidades, relacionamentos e regras de negócio.", en: "Entities, relationships and business rules." } },
-    { nome: { pt: "Estatística", en: "Statistics" }, nivel: 2, uso: { pt: "Base para resumir, comparar e interpretar dados.", en: "Foundation to summarize, compare and interpret data." } },
+    { nome: "SQL", nivel: 1, uso: { pt: "Consultar, filtrar e cruzar dados para análise.", en: "Querying, filtering and joining data for analysis." } },
+    { nome: "Python", nivel: 4, uso: { pt: "Tratamento e análise de dados.", en: "Data cleaning and analysis." } },
+    { nome: { pt: "Modelagem de Dados", en: "Data Modeling" }, nivel: 1, uso: { pt: "Entidades, relacionamentos e regras de negócio.", en: "Entities, relationships and business rules." } },
+    { nome: { pt: "Estatística", en: "Statistics" }, nivel: 3, uso: { pt: "Base para resumir, comparar e interpretar dados.", en: "Foundation to summarize, compare and interpret data." } },
     { nome: "Java", nivel: 3, uso: { pt: "Usada no Portaria Digital e no Licita Fácil: POO, padrões de projeto e Swing.", en: "Used in Portaria Digital and Licita Fácil: OOP, design patterns and Swing." } },
-    { nome: { pt: "Planilhas e organização de dados", en: "Spreadsheets & data organization" }, nivel: 3, uso: { pt: "Controle e organização de informações na Prefeitura de Bom Jardim.", en: "Tracking and organizing information at the Bom Jardim City Hall." } },
+    { nome: { pt: "Planilhas e organização de dados", en: "Spreadsheets & data organization" }, nivel: 4, uso: { pt: "Controle e organização de informações na Prefeitura de Bom Jardim.", en: "Tracking and organizing information at the Bom Jardim City Hall." } },
   ],
 
   /* ---------- 4. FALAS DA PERSONAGEM ----------
@@ -86,7 +86,7 @@ window.CONFIG = {
   /* Perguntas do menu do console. Com "ir", a opção leva a uma fase. */
   perguntas: [
     { pergunta: { pt: "Quem é você?", en: "Who are you?" }, sprite: "cafe",
-      texto: { pt: "Sou de Bom Jardim, Pernambuco, e curso Sistemas de Informação na UPE, em Surubim. Estou no 3º período.", en: "I'm from Bom Jardim, Pernambuco, and I study Information Systems at UPE in Surubim. I'm in my 3rd semester." } },
+      texto: { pt: "Sou de Bom Jardim, Pernambuco, e curso Sistemas de Informação na UPE, em Surubim. Estou no 4º período.", en: "I'm from Bom Jardim, Pernambuco, and I study Information Systems at UPE in Surubim. I'm in my 4th semester." } },
     { pergunta: { pt: "Que vaga você busca?", en: "What role do you want?" }, sprite: "notebook-mesa",
       texto: { pt: "Minha missão principal é um estágio em Análise de Dados & BI. Projetos, Processos e Desenvolvimento também me interessam!", en: "My main quest is an internship in Data Analysis & BI. Projects, Processes and Development interest me too!" } },
     { pergunta: { pt: "Qual é a sua experiência?", en: "What's your experience?" }, sprite: "pufe",
@@ -314,6 +314,30 @@ const ins=(n,v)=>{
       demo: "",
       fala: { sprite: "xicara", texto: { pt: "Tecnologia também cuida do planeta! Aqui, IA e economia circular andam juntas.", en: "Technology takes care of the planet too! Here, AI and circular economy go together." } },
     },
+
+    {
+      id: "universidade-50",
+      nome: "Universidade 50+",
+      icone: "cracha",
+      tags: [],
+      status: { pt: "Extensão", en: "Outreach" },
+      resumo: {
+        pt: "Projeto de extensão em parceria com o SESC, focado em letramento digital para idosos.",
+        en: "Outreach project in partnership with SESC, focused on digital literacy for older adults.",
+      },
+      sobre: {
+        pt: "Atuação em projeto de extensão universitária que aplica metodologias de ensino estruturadas para a inclusão tecnológica de idosos.",
+        en: "Work in a university outreach project that applies structured teaching methods for the digital inclusion of older adults.",
+      },
+      destaques: [],
+      arquitetura: [],
+      skills: [{ pt: "Letramento digital", en: "Digital literacy" }, { pt: "Ensino", en: "Teaching" }, { pt: "Inclusão tecnológica", en: "Digital inclusion" }],
+      codigos: [],
+      previews: [],
+      repo: "",
+      demo: "",
+      fala: { sprite: "calma", texto: { pt: "Ensinar tecnologia para quem tem mais de 50 é explicar o complexo de um jeito simples.", en: "Teaching technology to people over 50 means explaining complex things simply." } },
+    },
   ],
 
   /* ---------- 6. EXPERIÊNCIA E FORMAÇÃO ----------
@@ -321,13 +345,13 @@ const ins=(n,v)=>{
      tipo: formacao | trabalho | extensao | curso */
   ficha: [
     {
-      tipo: "formacao", periodo: { pt: "Previsão de formatura: 2029.1", en: "Expected graduation: 2029.1" },
+      tipo: "formacao", periodo: { pt: "08/2025 - 06/2029 (previsão)", en: "08/2025 - 06/2029 (expected)" },
       titulo: { pt: "Bacharelado em Sistemas de Informação", en: "BSc in Information Systems" },
       local: { pt: "Universidade de Pernambuco (UPE), Campus Surubim", en: "University of Pernambuco (UPE), Surubim Campus" },
-      itens: [{ pt: "Cursando o 3º período.", en: "Currently in the 3rd semester." }],
+      itens: [{ pt: "Cursando o 4º período.", en: "Currently in the 4th semester." }],
     },
     {
-      tipo: "trabalho", periodo: "",
+      tipo: "trabalho", periodo: { pt: "12/2025 - atual", en: "12/2025 - present" },
       titulo: { pt: "Agente Administrativo", en: "Administrative Agent" },
       local: { pt: "Prefeitura de Bom Jardim", en: "Bom Jardim City Hall" },
       itens: [
@@ -337,10 +361,19 @@ const ins=(n,v)=>{
       ],
     },
     {
-      tipo: "trabalho", periodo: "",
+      tipo: "trabalho", periodo: "10/2025 - 12/2025",
       titulo: { pt: "Professora de Informática", en: "IT Teacher" },
       local: "Ultra Cursos",
       itens: [{ pt: "Aulas de programação, robótica e informática.", en: "Classes in programming, robotics and computing." }],
+    },
+    {
+      tipo: "extensao", periodo: "",
+      titulo: "Universidade 50+",
+      local: { pt: "Parceria com o SESC", en: "Partnership with SESC" },
+      itens: [
+        { pt: "Projeto de extensão universitária focado em letramento digital para idosos.", en: "University outreach project focused on digital literacy for older adults." },
+        { pt: "Metodologias de ensino estruturadas para inclusão tecnológica.", en: "Structured teaching methods for digital inclusion." },
+      ],
     },
     {
       tipo: "extensao", periodo: "",
@@ -351,10 +384,9 @@ const ins=(n,v)=>{
         { pt: "Integração entre inovação digital, IA, sustentabilidade e economia circular para a gestão inteligente de resíduos.", en: "Integration of digital innovation, AI, sustainability and circular economy for smart waste management." },
       ],
     },
-    /* Cursos: troque o título pelo nome exato de cada certificado. */
-    { tipo: "curso", periodo: "", titulo: "CCAA", local: { pt: "Curso de idiomas", en: "Language course" }, itens: [] },
-    { tipo: "curso", periodo: "", titulo: "SENAI", local: { pt: "Certificação", en: "Certification" }, itens: [] },
-    { tipo: "curso", periodo: "", titulo: "Curso em Vídeo", local: { pt: "Certificação online", en: "Online certification" }, itens: [] },
+    { tipo: "curso", periodo: "", titulo: { pt: "Inglês (Mastering English)", en: "English (Mastering English)" }, local: "CCAA", itens: [] },
+    { tipo: "curso", periodo: "", titulo: { pt: "Informática", en: "Computing" }, local: "SENAI", itens: [] },
+    { tipo: "curso", periodo: "", titulo: { pt: "Banco de Dados, Java e Python", en: "Databases, Java and Python" }, local: "Curso em Vídeo", itens: [] },
   ],
 
   /* ---------- 7. TEXTOS DA INTERFACE ---------- */

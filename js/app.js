@@ -218,7 +218,7 @@
         <p class="modal-resumo">${e(p.resumo)}</p>
         <div class="acoes">
           ${p.demo ? `<a class="btn rosa" href="${e(p.demo)}" ${externo}>${e(U.demo)}${novaAba()}</a>` : ""}
-          ${p.repo ? `<a class="btn ${p.demo ? "" : "rosa"}" href="${e(p.repo)}" ${externo}>${e(U.repo)}${novaAba()}</a>` : `<span class="btn off">${e(U.repoBreve)}</span>`}
+          ${p.repo ? `<a class="btn ${p.demo ? "" : "rosa"}" href="${e(p.repo)}" ${externo}>${e(U.repo)}${novaAba()}</a>` : p.codigos.length ? `<span class="btn off">${e(U.repoBreve)}</span>` : ""}
         </div>
         <div class="modal-grade">
           <div>${bloco(p.problema ? U.problema : U.sobre, `<p>${e(p.problema || p.sobre)}</p>`)}${bloco(U.destaques, lista && `<ul class="lista">${lista}</ul>`)}</div>
